@@ -1,5 +1,7 @@
 # homebridge-aromadd-bluetooth
 
+[![verified-by-homebridge](https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
+
 Adds a **Spray** switch to Apple Home for Aromadd Bluetooth scent diffusers. Turn it on and the diffuser sprays once, then the switch turns itself off.
 
 The plugin doesn't decide *when* to spray. Use Home app automations for that, for example "when the thermostat fan turns on, turn on Diffuser Spray". See [Spray when the HVAC fan runs](docs/hvac-fan.md) for a suggested setup.
