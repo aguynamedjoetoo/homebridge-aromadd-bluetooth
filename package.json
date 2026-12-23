@@ -1,7 +1,7 @@
 {
   "name": "homebridge-aromadd-bluetooth",
   "displayName": "Aromadd Diffuser",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Trigger an Aromadd Bluetooth scent diffuser from HomeKit",
   "repository": {
     "type": "git",
