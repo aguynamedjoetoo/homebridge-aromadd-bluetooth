@@ -37,7 +37,7 @@ Please keep to these:
 - **Be careful with real diffusers.** `npm test` and `aromadd-check` never spray. Any command that starts with byte `57` can, so only send those to a diffuser you own, while you're there.
 - **Keep it generic.** No personal details in code, tests, examples or commit messages.
 - **No trigger logic.** When to spray is up to Apple Home automations.
-- **Add a test** for each behavior you change.
+- **Add a test** for each behavior you change. `lib/native.js` (Bluetooth on Mac and Windows) has no automated tests yet, so if you change it, say how you tested it. Tests for it are very welcome.
 - **Treat Bluetooth data as untrusted.** Anyone nearby can imitate a diffuser.
 
 `CLAUDE.md` has the protocol and design notes, for people and AI agents alike.

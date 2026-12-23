@@ -17,7 +17,7 @@ Homebridge plugin that adds a Spray switch for Aromadd Bluetooth diffusers. User
 - `scripts/pi-sync.sh`: run on the Pi, in a clone of this repository, to install the latest version
 
 ## Releases (`.github/workflows/ci.yml`)
-- Every push to `main` or `beta` and every pull request is tested on Node 22, 24 and 26, on Linux (x64 and arm64) and macOS.
+- Every push to `main` or `beta` and every pull request is tested on Node 22, 24 and 26, on Linux (x64 and arm64).
 - When tests pass on `main` or `beta`, semantic-release publishes to npm and creates a GitHub release. `fix:` and `feat:` commits release, others don't, so **a `fix:` or `feat:` on `main` reaches every user**. Try risky Bluetooth changes on `beta` and a real diffuser first.
 - Publishing uses npm trusted publishing, so there is no token. npm knows the workflow by its file name: don't rename it.
 - Pull requests are squash merged, so the title is the commit message that decides the release. `pr-title.yml` checks it.
@@ -45,6 +45,9 @@ Another process on the same Linux machine with a raw HCI socket (noble's default
 - `usocket` is optional too. Without it, `dbus-next` uses a normal socket, which is all we need.
 - The Homebridge service can run as a numeric user ID instead of `homebridge`; `pi-sync.sh` handles both.
 - Temporary slots are saved to `aromadd-<id>.json` before they are written, so an interrupted spray can still be undone.
+
+## Test gap: macOS and Windows
+No automated test runs `lib/native.js`. A macOS job was removed on purpose: it only repeated the simulated tests, and waiting for a Mac runner held up releases. Bring it back only with tests that use `lib/native.js`. Until then, check changes to it by hand on a Mac with `node bin/check.js [name]`.
 
 ## Status
 - [x] Works on a real diffuser (model `A6/Pro300_2_SEG`): spray during a scheduled window, and outside it with a temporary slot

@@ -31,7 +31,7 @@ At launch, this plugin has only been used day to day on one kind of setup: a Ras
 | Docker, virtual machines and NAS devices | No. The container or virtual machine needs access to the host's Bluetooth |
 | Windows | No |
 
-The automated tests also run on Linux and macOS, but with a simulated diffuser, so they can't catch Bluetooth problems.
+The automated tests run on Linux with a simulated diffuser, so they can't catch problems with real Bluetooth. **The Bluetooth code for Mac and Windows has no automated tests at all**, so an update could break it without anyone noticing.
 
 If something fails on a system that isn't fully tested, the system may be the cause. Please [open an issue](https://github.com/aguynamedjoetoo/homebridge-aromadd-bluetooth/issues) and say what you run it on. Reports that it works help too.
 
