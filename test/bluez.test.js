@@ -2,39 +2,40 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { EventEmitter } = require('events');
-const dbus = require('dbus-next');
+const dbus = require('dbus-native');
 const { withConnection, listNames } = require('../lib/bluez');
 
 const ADAPTER = '/org/bluez/hci0';
 const DEVICE = `${ADAPTER}/dev_00`;
 const SERVICE = `${DEVICE}/service0010`;
 const uuid = (short) => `0000${short}-0000-1000-8000-00805f9b34fb`;
-const variants = (props) => Object.fromEntries(Object.entries(props).map(([k, v]) => [k, { value: v }]));
 
 /** Just enough of BlueZ, behind a fake D-Bus connection. */
-class FakeBus extends EventEmitter {
+class FakeBus {
   constructor(options = {}) {
-    super();
     Object.assign(this, { services: true, powered: true, errors: {}, calls: [], ...options });
-    this._connection = new EventEmitter();
+    this.connection = new EventEmitter();
+    this.connection.end = () => { this.closed = true; };
   }
-
-  disconnect() { this.closed = true; }
 
   signal(path, member, body) {
     const iface = `org.freedesktop.DBus.${member === 'PropertiesChanged' ? 'Properties' : 'ObjectManager'}`;
-    this.emit('message', { type: dbus.MessageType.SIGNAL, path, interface: iface, member, body });
+    this.connection.emit('message', { type: dbus.messageType.signal, path, interface: iface, member, body });
   }
 
-  change(path, iface, props, gone = []) { this.signal(path, 'PropertiesChanged', [iface, variants(props), gone]); }
+  change(path, iface, props, gone = []) { this.signal(path, 'PropertiesChanged', [iface, props, gone]); }
 
-  add(path, iface, props) { this.signal('/', 'InterfacesAdded', [path, { [iface]: variants(props) }]); }
+  add(path, iface, props) { this.signal('/', 'InterfacesAdded', [path, { [iface]: props }]); }
 
-  async call({ member, path, body }) {
+  invoke(message, options, callback) {
+    this.answer(message).then((body) => callback(null, ...body), callback);
+  }
+
+  async answer({ member, path, body }) {
     this.calls.push(member);
-    if (this.errors[member]) throw new dbus.DBusError(this.errors[member], 'refused');
+    if (this.errors[member]) throw new dbus.DBusError('refused', this.errors[member]);
     if (member === 'GetManagedObjects') {
-      return { body: [{ [ADAPTER]: { 'org.bluez.Adapter1': variants({ Powered: this.powered }) } }] };
+      return [{ [ADAPTER]: { 'org.bluez.Adapter1': { Powered: this.powered } } }];
     }
     if (member === 'StartDiscovery') {
       // Known from earlier but out of range, so it has no RSSI.
@@ -54,9 +55,9 @@ class FakeBus extends EventEmitter {
     }
     if (member === 'WriteValue') {
       assert.equal(path, `${SERVICE}/b`);
-      setImmediate(() => this.change(`${SERVICE}/a`, 'org.bluez.GattCharacteristic1', { Value: [...body[0]].reverse() }));
+      setImmediate(() => this.change(`${SERVICE}/a`, 'org.bluez.GattCharacteristic1', { Value: Buffer.from(body[0]).reverse() }));
     }
-    return { body: [] };
+    return [];
   }
 }
 

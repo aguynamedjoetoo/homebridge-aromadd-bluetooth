@@ -36,6 +36,6 @@ test('a Bluetooth service that hangs up is reported, not a crash', async () => {
 });
 
 test('the Linux path loads no native code', () => {
-  assert.ok(Object.keys(require.cache).some((f) => f.includes('dbus-next')));
+  assert.ok(Object.keys(require.cache).some((f) => f.includes('dbus-native')));
   assert.deepEqual(Object.keys(require.cache).filter((f) => f.endsWith('.node')), []);
 });
