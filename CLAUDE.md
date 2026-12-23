@@ -44,6 +44,7 @@ Another process on the same Linux machine with a raw HCI socket (noble's default
 - noble is an optional dependency and must stay one. On Linux its prebuilt file is an empty stub that can't load, so its install step compiles a small stub, which fails without build tools. As an optional dependency, that failure is ignored.
 - Don't go back to `dbus-next`: it's unmaintained and pulls in `usocket`, an old node-gyp and `request`, with dozens of security alerts that users get too. npm `overrides` only work in this repository, not for people who install the plugin. noble lists `dbus-next` as an optional peer, so npm doesn't install it.
 - The Homebridge service can run as a numeric user ID instead of `homebridge`; `pi-sync.sh` handles both.
+- A triggered spray inside a scheduled window whose length differs from `spraySeconds` changes the running slot, and today's schedule goes back only when its next spray is due. Putting it back restarts the cycle, so doing it right away would add a spray.
 - Temporary slots are saved to `aromadd-<id>.json` before they are written, so an interrupted spray can still be undone.
 
 ## Test gap: macOS and Windows

@@ -22,7 +22,7 @@
             },
             "spraySeconds": {
               "title": "Spray length (seconds)", "type": "integer", "default": 7, "minimum": 5, "maximum": 120,
-              "description": "For triggered sprays. While the diffuser is inside a scheduled window, that schedule's own spray length is used instead."
+              "description": "For triggered sprays, also during a scheduled window. Scheduled sprays keep their own length."
             },
             "cooldownMinutes": {
               "title": "Minimum minutes between triggered sprays", "type": "integer", "default": 0, "minimum": 0, "maximum": 1440,

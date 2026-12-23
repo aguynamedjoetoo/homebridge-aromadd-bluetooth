@@ -23,6 +23,12 @@ class FakeDevice {
     return null;
   }
 
+  phaseReport() {
+    const slot = this.activeSlot();
+    if (!slot) return [this.phase, 0, 7, 0, 90, 0, 0, 23, 59, 1];
+    return [this.phase, ...slot.subarray(5, 9), ...slot.subarray(0, 4), 1];
+  }
+
   connect = async (fn) => {
     if (this.unreachable-- > 0) throw new Error('not found');
     const incoming = new Assembler();
@@ -41,7 +47,7 @@ class FakeDevice {
     if (p[0] === 0x52) {
       const data = {
         0x02: [0x07, 0xe9, 1, 1, 20, 0, 0, this.weekday], 0x08: [this.power ? 1 : 0],
-        0x09: [this.phase, 0, 7, 0, 90, 0, 0, 0, 0, 1], 0x15: this.week,
+        0x09: this.phaseReport(), 0x15: this.week,
       }[p[1]];
       return reply(p, data);
     }

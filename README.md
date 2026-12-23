@@ -60,7 +60,7 @@ All of these can be edited in the Homebridge UI.
 |---|---|---|
 | `name` | `Diffuser` | Name in Apple Home |
 | `bluetoothName` | required | Name the diffuser broadcasts |
-| `spraySeconds` | `7` | Length of a triggered spray, 5 to 120. Inside a scheduled window, that schedule's own length is used |
+| `spraySeconds` | `7` | Length of a triggered spray, 5 to 120. Scheduled sprays keep their own length |
 | `cooldownMinutes` | `0` | Ignore triggers that come sooner than this after the last spray |
 | `scheduleMode` | `app` | `app`: keep the schedule set in the Aromadd app. `off`: spray only when triggered. `custom`: use `schedule` |
 | `schedule` | 09:00 to 21:00, 7s every 300s | `start`, `end`, `spraySeconds`, `pauseSeconds`. Applies every day |
@@ -85,7 +85,7 @@ All of these can be edited in the Homebridge UI.
 
 These diffusers have no known "spray now" command. Saving a schedule while the diffuser is on restarts its spray cycle, and a cycle starts with a spray. The plugin uses that:
 
-- **During a scheduled window** it saves today's schedule back unchanged.
+- **During a scheduled window** it saves today's schedule back, unchanged if the lengths match. If `spraySeconds` differs from the schedule's own length, it changes the length, sprays, and puts your schedule back when the next scheduled spray is due. If Homebridge stops in between, it puts it back at the next start, which can cause one spray.
 - **At any other time** it saves a temporary slot, lets it spray once, then puts today's schedule back.
 
 It never sends power commands, so there's no power cycle, and a diffuser that is switched off is left alone.
