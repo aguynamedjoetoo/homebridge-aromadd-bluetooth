@@ -40,9 +40,9 @@ Another process on the same Linux machine with a raw HCI socket (noble's default
 - The odd single `le-connection-abort-by-local` still happens without a conflict; a retry handles it.
 
 ## Design notes
-- `lib/client.js` picks a backend. Linux: `lib/bluez.js`, BlueZ over D-Bus with `dbus-next`, no native code. macOS and Windows: `lib/native.js`, noble.
-- noble is an optional dependency and must stay one. On Linux its prebuilt file is an empty stub that can't load, so its install step always compiles, with an old node-gyp (7.1.2, through dbus-next's `usocket`) that crashes on current Node. As an optional dependency, that failure is ignored.
-- `usocket` is optional too. Without it, `dbus-next` uses a normal socket, which is all we need.
+- `lib/client.js` picks a backend. Linux: `lib/bluez.js`, BlueZ over D-Bus with `dbus-native` (Homebridge 2 uses it too), no native code. macOS and Windows: `lib/native.js`, noble.
+- noble is an optional dependency and must stay one. On Linux its prebuilt file is an empty stub that can't load, so its install step compiles a small stub, which fails without build tools. As an optional dependency, that failure is ignored.
+- Don't go back to `dbus-next`: it's unmaintained and pulls in `usocket`, an old node-gyp and `request`, with dozens of security alerts that users get too. npm `overrides` only work in this repository, not for people who install the plugin. noble lists `dbus-next` as an optional peer, so npm doesn't install it.
 - The Homebridge service can run as a numeric user ID instead of `homebridge`; `pi-sync.sh` handles both.
 - Temporary slots are saved to `aromadd-<id>.json` before they are written, so an interrupted spray can still be undone.
 
