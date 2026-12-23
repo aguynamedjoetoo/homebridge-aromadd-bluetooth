@@ -260,3 +260,8 @@ test('package and settings form meet what Homebridge checks for verification', (
   // "required" must be a list on the object, never true on a field
   assert.deepEqual(JSON.stringify(schema).match(/"required":[^[]/g), null);
 });
+
+test('a diffuser name is always text', () => {
+  const names = [' Hall ', 123, '  ', {}, null].map((name) => parseDiffuser({ name }).name);
+  assert.deepEqual(names, ['Hall', '123', 'Diffuser', 'Diffuser', 'Diffuser']);
+});
