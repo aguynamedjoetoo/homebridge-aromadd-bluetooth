@@ -91,16 +91,16 @@ test('inside a window with another length: sprays the configured length, restore
   const week = weekOf(slotDay(1));
   const device = new FakeDevice({ week });
   const store = memoryStore();
-  assert.equal(await make(device, { store, spraySeconds: 20 }).spray(), 'sprayed');
-  assert.deepEqual(device.sprays, [20]);
+  assert.equal(await make(device, { store, spraySeconds: 15 }).spray(), 'sprayed');
+  assert.deepEqual(device.sprays, [15]);
   assert.ok(store.state.pending);
   const today = device.week.subarray(45, 90);
   assert.ok(today.subarray(0, 9).equals(week.subarray(0, 9)));
   assert.equal(today.readUInt16BE(9 + 7), 900);
   await sleep(500);
-  assert.deepEqual(device.sprays, [20]);
+  assert.deepEqual(device.sprays, [15]);
   await sleep(1000);
-  assert.deepEqual(device.sprays, [20, 7]);
+  assert.deepEqual(device.sprays, [15, 7]);
   assert.ok(device.week.equals(week));
   assert.equal(store.state.pending, undefined);
 });
@@ -108,27 +108,27 @@ test('inside a window with another length: sprays the configured length, restore
 test('a second trigger before the schedule is back sprays once more and postpones the restore', async () => {
   const week = weekOf(slotDay(1));
   const device = new FakeDevice({ week });
-  const diffuser = make(device, { spraySeconds: 20 });
+  const diffuser = make(device, { spraySeconds: 15 });
   await diffuser.spray();
   await sleep(600);
   await diffuser.spray();
-  assert.deepEqual(device.sprays, [20, 20]);
+  assert.deepEqual(device.sprays, [15, 15]);
   await sleep(600);
-  assert.deepEqual(device.sprays, [20, 20]);
+  assert.deepEqual(device.sprays, [15, 15]);
   await sleep(900);
-  assert.deepEqual(device.sprays, [20, 20, 7]);
+  assert.deepEqual(device.sprays, [15, 15, 7]);
   assert.ok(device.week.equals(week));
 });
 
 test('a trigger after the window ended still restores the real schedule', async () => {
   const week = weekOf(slotDay(300));
   const device = new FakeDevice({ week });
-  const diffuser = make(device, { spraySeconds: 20 });
+  const diffuser = make(device, { spraySeconds: 15 });
   await diffuser.spray();
   device.minute = NIGHT;
   device.phase = 0;
   await diffuser.spray();
-  assert.deepEqual(device.sprays, [20, 20]);
+  assert.deepEqual(device.sprays, [15, 15]);
   assert.ok(device.week.equals(week));
 });
 
@@ -138,7 +138,7 @@ test('a changed length is undone after a restart, unless the schedule was edited
     const device = new FakeDevice({ week });
     const store = memoryStore();
     device.dropAfterWrites = 1;
-    await assert.rejects(make(device, { store, spraySeconds: 20 }).spray(), /disconnected/);
+    await assert.rejects(make(device, { store, spraySeconds: 15 }).spray(), /disconnected/);
     if (edited) device.week = Buffer.from(DAYTIME);
     await make(device, { store }).applySchedule();
     assert.ok(device.week.equals(edited ? DAYTIME : week));
