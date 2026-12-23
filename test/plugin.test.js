@@ -80,6 +80,72 @@ test('inside a scheduled window: one write, one spray, schedule unchanged', asyn
   assert.ok(device.week.equals(DAYTIME));
 });
 
+// Two slots, so that only the running one may change. The short pause keeps the tests fast.
+const slotDay = (pauseSeconds) => Buffer.concat([
+  buildDay({ start: [1, 0], end: [2, 0], spraySeconds: 9, pauseSeconds }).subarray(0, 9),
+  buildDay({ start: [9, 0], end: [21, 0], spraySeconds: 7, pauseSeconds }).subarray(0, 36),
+]);
+const weekOf = (day) => Buffer.concat(Array(7).fill(day));
+
+test('inside a window with another length: sprays the configured length, restores when the next spray is due', async () => {
+  const week = weekOf(slotDay(1));
+  const device = new FakeDevice({ week });
+  const store = memoryStore();
+  assert.equal(await make(device, { store, spraySeconds: 20 }).spray(), 'sprayed');
+  assert.deepEqual(device.sprays, [20]);
+  assert.ok(store.state.pending);
+  const today = device.week.subarray(45, 90);
+  assert.ok(today.subarray(0, 9).equals(week.subarray(0, 9)));
+  assert.equal(today.readUInt16BE(9 + 7), 900);
+  await sleep(500);
+  assert.deepEqual(device.sprays, [20]);
+  await sleep(1000);
+  assert.deepEqual(device.sprays, [20, 7]);
+  assert.ok(device.week.equals(week));
+  assert.equal(store.state.pending, undefined);
+});
+
+test('a second trigger before the schedule is back sprays once more and postpones the restore', async () => {
+  const week = weekOf(slotDay(1));
+  const device = new FakeDevice({ week });
+  const diffuser = make(device, { spraySeconds: 20 });
+  await diffuser.spray();
+  await sleep(600);
+  await diffuser.spray();
+  assert.deepEqual(device.sprays, [20, 20]);
+  await sleep(600);
+  assert.deepEqual(device.sprays, [20, 20]);
+  await sleep(900);
+  assert.deepEqual(device.sprays, [20, 20, 7]);
+  assert.ok(device.week.equals(week));
+});
+
+test('a trigger after the window ended still restores the real schedule', async () => {
+  const week = weekOf(slotDay(300));
+  const device = new FakeDevice({ week });
+  const diffuser = make(device, { spraySeconds: 20 });
+  await diffuser.spray();
+  device.minute = NIGHT;
+  device.phase = 0;
+  await diffuser.spray();
+  assert.deepEqual(device.sprays, [20, 20]);
+  assert.ok(device.week.equals(week));
+});
+
+test('a changed length is undone after a restart, unless the schedule was edited since', async () => {
+  const week = weekOf(slotDay(300));
+  for (const edited of [false, true]) {
+    const device = new FakeDevice({ week });
+    const store = memoryStore();
+    device.dropAfterWrites = 1;
+    await assert.rejects(make(device, { store, spraySeconds: 20 }).spray(), /disconnected/);
+    if (edited) device.week = Buffer.from(DAYTIME);
+    await make(device, { store }).applySchedule();
+    assert.ok(device.week.equals(edited ? DAYTIME : week));
+    assert.equal(store.state.pending, undefined);
+  }
+});
+
 test('outside the window: temporary slot sprays once, then is removed', async () => {
   for (let weekday = 1; weekday <= 7; weekday++) {
     const device = new FakeDevice({ week: DAYTIME, minute: NIGHT, weekday });
