@@ -2,7 +2,7 @@
 
 Adds a **Spray** switch to Apple Home for Aromadd Bluetooth scent diffusers. Turn it on and the diffuser sprays once, then the switch turns itself off.
 
-The plugin doesn't decide *when* to spray. Use Home app automations for that, for example "when the thermostat fan turns on, turn on Diffuser Spray".
+The plugin doesn't decide *when* to spray. Use Home app automations for that, for example "when the thermostat fan turns on, turn on Diffuser Spray". See [Spray when the HVAC fan runs](docs/hvac-fan.md) for a suggested setup.
 
 > Early version. Tested protocol: a diffuser reporting model `A6/Pro300_2_SEG`. Other diffusers that use the Aroma-Link protocol (Bluetooth service `FFF0`) may work.
 
