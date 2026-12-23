@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, beta]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24, 26]
+        include:
+          - { os: ubuntu-24.04-arm, node: 24 } # same processor type as a Raspberry Pi
+          - { os: macos-latest, node: 24 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Install like a user would, and load it in Homebridge
+        run: scripts/test-install.sh
+
+  # Works out the next version from the commit messages, commits it to package.json, publishes
+  # to npm and creates a GitHub release. Does nothing when there is no "fix:" or "feat:" since the last one.
+  # Pull requests are only tested. Their code is never published, not even as a beta.
+  # npm trusts this file by name (trusted publishing), so there is no token to store.
+  release:
+    needs: test
+    if: github.event_name == 'push' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: release
+    environment: npm # only main and beta may use it, and npm accepts nothing published without it
+    permissions:
+      contents: write # commit the version, create the tag and release
+      issues: write # comment on issues that a release fixes
+      pull-requests: write
+      id-token: write # sign in to npm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --prefix .github/release
+      - run: .github/release/node_modules/.bin/semantic-release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

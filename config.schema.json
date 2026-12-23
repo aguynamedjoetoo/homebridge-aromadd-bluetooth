@@ -1,0 +1,56 @@
+{
+  "pluginAlias": "AromaddDiffuser",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Adds a **Spray** switch to HomeKit for each diffuser. Use it in Home app automations. Close the Aromadd phone app when testing: the diffuser accepts one Bluetooth connection at a time.",
+  "schema": {
+    "type": "object",
+    "required": ["name"],
+    "properties": {
+      "name": { "title": "Platform name", "type": "string", "default": "Aromadd Diffuser" },
+      "diffusers": {
+        "title": "Diffusers",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["name", "bluetoothName", "scheduleMode"],
+          "properties": {
+            "name": { "title": "Name in HomeKit", "type": "string", "default": "Diffuser" },
+            "bluetoothName": {
+              "title": "Bluetooth name", "type": "string", "placeholder": "As listed by aromadd-check",
+              "description": "The name the diffuser broadcasts, exactly as a Bluetooth scanner app shows it."
+            },
+            "spraySeconds": {
+              "title": "Spray length (seconds)", "type": "integer", "default": 7, "minimum": 5, "maximum": 120,
+              "description": "For triggered sprays. While the diffuser is inside a scheduled window, that schedule's own spray length is used instead."
+            },
+            "cooldownMinutes": {
+              "title": "Minimum minutes between triggered sprays", "type": "integer", "default": 0, "minimum": 0, "maximum": 1440,
+              "description": "Ignores triggers that come sooner than this. 0 turns it off."
+            },
+            "scheduleMode": {
+              "title": "Scheduled sprays", "type": "string", "default": "app",
+              "oneOf": [
+                { "title": "Keep the schedule set in the Aromadd app", "enum": ["app"] },
+                { "title": "Off: spray only when triggered", "enum": ["off"] },
+                { "title": "Use the schedule below", "enum": ["custom"] }
+              ],
+              "description": "Your own schedule is saved first and put back if you return to the first option. Changing this can cause one spray."
+            },
+            "schedule": {
+              "title": "Schedule (every day)",
+              "type": "object",
+              "condition": { "functionBody": "return model.diffusers && model.diffusers[arrayIndices] && model.diffusers[arrayIndices].scheduleMode === 'custom';" },
+              "properties": {
+                "start": { "title": "Start (24-hour)", "type": "string", "default": "09:00", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$" },
+                "end": { "title": "End (24-hour)", "type": "string", "default": "21:00", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$" },
+                "spraySeconds": { "title": "Spray (seconds)", "type": "integer", "default": 7, "minimum": 5, "maximum": 900 },
+                "pauseSeconds": { "title": "Pause (seconds)", "type": "integer", "default": 300, "minimum": 5, "maximum": 900 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

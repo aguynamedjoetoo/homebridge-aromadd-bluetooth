@@ -1,0 +1,8 @@
+node_modules/
+*.tgz
+
+# Logs can contain the diffuser's MAC address
+*.log
+
+# Private notes about one person's setup
+CLAUDE.local.md

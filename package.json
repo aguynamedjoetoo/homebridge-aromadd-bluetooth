@@ -1,0 +1,49 @@
+{
+  "name": "homebridge-aromadd-bluetooth",
+  "displayName": "Aromadd Diffuser",
+  "version": "0.0.1",
+  "description": "Trigger an Aromadd Bluetooth scent diffuser from HomeKit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aguynamedjoetoo/homebridge-aromadd-bluetooth.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aguynamedjoetoo/homebridge-aromadd-bluetooth/issues"
+  },
+  "homepage": "https://github.com/aguynamedjoetoo/homebridge-aromadd-bluetooth#readme",
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": [
+    "homebridge-plugin",
+    "supports-hap",
+    "aromadd",
+    "aroma-link",
+    "diffuser"
+  ],
+  "engines": {
+    "node": "^22 || ^24 || ^26",
+    "homebridge": "^1.8.0 || ^2.0.0"
+  },
+  "files": [
+    "index.js",
+    "bin",
+    "lib",
+    "config.schema.json",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "dbus-next": "^0.10.2"
+  },
+  "devDependencies": {
+    "homebridge": "^2.6.0"
+  },
+  "bin": {
+    "aromadd-check": "bin/check.js"
+  },
+  "optionalDependencies": {
+    "@stoprocent/noble": "^2.8.0"
+  }
+}

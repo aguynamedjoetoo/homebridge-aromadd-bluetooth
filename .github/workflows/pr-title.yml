@@ -1,0 +1,21 @@
+name: Pull request title
+
+# The title becomes the commit message, which decides the release.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! grep -qE '^(fix|feat|docs|test|ci|chore|refactor|perf|build|revert)(\([^)]+\))?!?: .+' <<< "$TITLE"; then
+            echo "::error::Start the title with fix:, feat:, docs:, test:, ci:, chore: or refactor:. See CONTRIBUTING.md."
+            exit 1
+          fi
